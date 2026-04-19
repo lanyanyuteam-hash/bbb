@@ -1,0 +1,1066 @@
+<!doctype html>
+<html lang="ms" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+* { font-family: 'Poppins', sans-serif; }
+html, body { height: 100%; margin: 0; }
+
+.word-chip {
+  display: inline-flex; align-items: center; padding: 6px 14px;
+  border-radius: 10px; cursor: grab; user-select: none;
+  font-weight: 600; font-size: 0.95rem; transition: all 0.15s;
+  border: 2px solid transparent;
+}
+.word-chip:active { cursor: grabbing; transform: scale(1.05); }
+.word-chip.dragging { opacity: 0.4; }
+
+.drop-zone {
+  min-height: 52px; border: 2px dashed #cbd5e1; border-radius: 12px;
+  padding: 8px; display: flex; flex-wrap: wrap; gap: 6px;
+  transition: all 0.2s; align-items: center;
+}
+.drop-zone.drag-over { border-color: #6366f1; background: rgba(99,102,241,0.06); }
+.drop-zone .word-chip { cursor: grab; }
+
+.word-bank {
+  min-height: 48px; padding: 8px; display: flex; flex-wrap: wrap; gap: 6px;
+  border-radius: 12px; align-items: center;
+}
+
+.correct-flash { animation: correctPulse 0.6s ease; }
+@keyframes correctPulse {
+  0% { box-shadow: 0 0 0 0 rgba(34,197,94,0.5); }
+  50% { box-shadow: 0 0 0 8px rgba(34,197,94,0); }
+  100% { box-shadow: none; }
+}
+
+.question-card {
+  border-radius: 16px; padding: 20px; margin-bottom: 16px;
+  transition: all 0.3s;
+}
+
+.section-tab {
+  padding: 10px 24px; border-radius: 12px 12px 0 0; font-weight: 700;
+  cursor: pointer; transition: all 0.2s; border: none; font-size: 1rem;
+}
+
+.result-banner {
+  padding: 12px 16px; border-radius: 12px; font-weight: 700;
+  display: flex; align-items: center; gap: 8px; margin-top: 8px;
+}
+
+textarea.answer-box {
+  width: 100%; min-height: 140px; border-radius: 12px; padding: 14px;
+  font-size: 0.95rem; resize: vertical; outline: none; transition: border-color 0.2s;
+}
+
+.score-box {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6); color:#fff; border-radius:16px; padding:20px; font-size:1.1rem;
+}
+
+.hidden { display: none !important; }
+</style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full overflow-auto" style="background: #f0f4ff;"><!-- Login Screen -->
+  <div id="loginScreen" class="w-full h-full" style="display:flex; align-items:center; justify-content:center; background: linear-gradient(135deg, #6366f1, #8b5cf6);">
+   <div style="background:#fff; border-radius:20px; padding:40px; box-shadow:0 10px 40px rgba(0,0,0,0.15); max-width:450px; width:90%;">
+    <div style="background:linear-gradient(135deg, #e2e5f1, #f1f5f9); border-radius:14px; padding:14px; margin-bottom:18px; border-left:4px solid #6366f1;">
+     <p style="font-size:0.9rem; color:#555; margin:0 0 8px 0; line-height:1.6;">📚 <strong>SK 3.2</strong> Menulis perkataan, frasa, dan ayat yang bermakna.</p>
+     <p style="font-size:0.9rem; color:#555; margin:0 0 8px 0; line-height:1.6;">📚 <strong>SP 3.2.1</strong> Membina dan menulis ayat untuk menyatakan pendapat daripada sesuatu bahan multimedia.</p>
+     <p style="font-size:0.9rem; color:#555; margin:0 0 4px 0; line-height:1.6;"><strong>Buku Teks:</strong> m/s 9</p>
+     <p style="font-size:0.9rem; color:#555; margin:0; line-height:1.6;"><strong>Hakcipta:</strong> © BMCHONG2026</p>
+    </div>
+    <h1 style="text-align:center; color:#312e81; font-size:1.8rem; margin:0 0 8px 0;">🌍 Sepakat Jaga Kebersihan</h1>
+    <p style="text-align:center; color:#6366f1; font-weight:600; margin:0 0 4px 0;">📚 Tema: Kemasyarakatan</p>
+    <p style="text-align:center; color:#94a3b8; font-weight:600; margin:0 0 8px 0;">📖 Tahun 5</p>
+    <p style="text-align:center; color:#94a3b8; font-weight:500; margin:0 0 30px 0;">Masuk Maklumat Murid</p>
+    <form id="loginForm" onsubmit="handleLoginSubmit(event)" style="display: flex; flex-direction: column;">
+     <div style="margin-bottom:16px;"><label for="nameInput" style="display:block; font-weight:700; color:#312e81; margin-bottom:6px; font-size:0.9rem;">Nama</label> <input type="text" id="nameInput" placeholder="Contoh: Ahmad" required style="width:100%; padding:12px; border:2px solid #e2e5f1; border-radius:10px; font-size:0.95rem; outline:none; transition:all 0.2s; box-sizing: border-box;" onfocus="this.style.borderColor='#6366f1'" onblur="this.style.borderColor='#e2e5f1'">
+     </div>
+     <div style="margin-bottom:20px;"><label for="classInput" style="display:block; font-weight:700; color:#312e81; margin-bottom:6px; font-size:0.9rem;">Kelas</label> <input type="text" id="classInput" placeholder="Contoh: 3A" required style="width:100%; padding:12px; border:2px solid #e2e5f1; border-radius:10px; font-size:0.95rem; outline:none; transition:all 0.2s; box-sizing: border-box;" onfocus="this.style.borderColor='#6366f1'" onblur="this.style.borderColor='#e2e5f1'">
+     </div><button type="submit" style="width:100%; background:#6366f1; color:#fff; border:none; padding:12px; border-radius:10px; font-weight:700; font-size:1rem; cursor:pointer; transition:all 0.2s; box-shadow: 0 4px 12px rgba(99,102,241,0.3);" onmouseover="this.style.background='#4f46e5'" onmouseout="this.style.background='#6366f1'">Mula Latihan →</button>
+    </form>
+   </div>
+  </div><!-- Main App -->
+  <div id="app" class="w-full h-full hidden" style="max-width: 800px; margin: 0 auto; padding: 20px;"><!-- Top Bar with User Info -->
+   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding:12px; background:#fff; border-radius:12px; box-shadow: 0 2px 8px rgba(99,102,241,0.08);">
+    <div>
+     <p id="userInfo" style="font-weight:700; color:#312e81; margin:0; font-size:0.95rem;">📝 Pengguna</p>
+    </div><button onclick="handleLogout()" style="background:#fee2e2; color:#dc2626; border:none; border-radius:8px; padding:6px 14px; font-weight:600; cursor:pointer; font-size:0.85rem;">Keluar</button>
+   </div><!-- Header -->
+   <div style="text-align:center; margin-bottom: 20px;">
+    <p style="color:#6366f1; font-weight:700; margin:0 0 4px 0; font-size:0.95rem;">📚 Tema: Kemasyarakatan</p>
+    <h1 id="mainTitle" style="font-size:1.8rem; font-weight:800; color:#312e81; margin:0;">🌍 Sepakat Jaga Kebersihan</h1>
+    <p style="color:#94a3b8; font-weight:600; margin-top:4px; font-size:0.9rem;">Bahasa Melayu • Latihan Pemahaman</p>
+   </div><!-- Tabs -->
+   <div style="display:flex; gap:4px; margin-bottom:0;"><button class="section-tab" id="tabNotes" onclick="switchTab('Notes')" style="background:#e2e5f1; color:#555;">📋 Nota</button> <button class="section-tab" id="tabA" onclick="switchTab('A')" style="background:#6366f1; color:#fff;">Bahagian A</button> <button class="section-tab" id="tabB" onclick="switchTab('B')" style="background:#e2e5f1; color:#555;">Bahagian B</button>
+   </div><!-- Notes Section -->
+   <div id="sectionNotes" style="background:#1a1a1a; border-radius: 0 16px 16px 16px; padding: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.3); display:none; position:relative; overflow:hidden; min-height:420px;">
+    <style>
+      .slide-container { position:relative; height:350px; overflow:hidden; border-radius:12px; margin-bottom:16px; background:#2d2d2d; border:2px solid #4a4a4a; }
+      .slide { position:absolute; width:100%; height:100%; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:30px; text-align:center; opacity:0; transition:opacity 0.6s ease; pointer-events:none; background:linear-gradient(135deg, #1a1a1a, #2d2d2d); }
+      .slide.active { opacity:1; pointer-events:auto; animation:slideIn 0.6s ease; }
+      @keyframes slideIn { from { transform:translateX(30px); opacity:0; } to { transform:translateX(0); opacity:1; } }
+      .slide-title { font-size:1.8rem; font-weight:800; color:#7ed321; margin:0 0 16px 0; text-shadow:2px 2px 4px rgba(0,0,0,0.5); }
+      .slide-emoji { font-size:3rem; margin-bottom:12px; animation:float 2s ease-in-out infinite; }
+      @keyframes float { 0%, 100% { transform:translateY(0px); } 50% { transform:translateY(-10px); } }
+      .slide-content { color:#e0e0e0; font-size:0.95rem; line-height:1.7; max-width:400px; margin:0; }
+      .slide-bullet { margin:10px 0; text-align:left; display:flex; align-items:flex-start; gap:8px; }
+      .slide-bullet::before { content:"🧟"; flex-shrink:0; }
+      .slide-controls { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+      .slide-btn { background:#7ed321; color:#1a1a1a; border:none; padding:10px 16px; border-radius:8px; font-weight:700; cursor:pointer; font-size:0.9rem; transition:all 0.2s; }
+      .slide-btn:hover { background:#9bde2f; transform:scale(1.05); }
+      .slide-btn:disabled { background:#555; color:#999; cursor:not-allowed; transform:scale(1); }
+      .slide-dots { display:flex; gap:8px; justify-content:center; }
+      .dot { width:10px; height:10px; border-radius:50%; background:#555; cursor:pointer; transition:all 0.2s; }
+      .dot.active { background:#7ed321; transform:scale(1.2); }
+      .progress-bar { height:4px; background:#4a4a4a; border-radius:2px; margin-bottom:12px; overflow:hidden; }
+      .progress-fill { height:100%; background:#7ed321; width:20%; transition:width 0.3s ease; }
+      .zombie-border { border:3px solid #7ed321; border-radius:8px; padding:8px; }
+      .slide-badge { display:inline-block; background:#7ed321; color:#1a1a1a; padding:4px 12px; border-radius:6px; font-weight:700; font-size:0.85rem; margin-bottom:10px; }
+    </style>
+    <div class="progress-bar">
+     <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="slide-container" id="slideContainer">
+     <!-- Slide 1 -->
+     <div class="slide active">
+      <div class="slide-emoji">
+       🧟‍♂️
+      </div>
+      <div class="slide-badge">
+       Halaman 1 / 5
+      </div>
+      <h2 class="slide-title">Kawasan Sasaran</h2>
+      <div class="slide-content zombie-border">
+       <p style="margin:0; font-size:1rem;">🌍 Kawasan yang dipilih untuk aktiviti kebersihan</p>
+       <div class="slide-bullet" style="justify-content:center;"><strong>Jalan raya • Taman • Bangunan Kedai</strong>
+       </div>
+       <p style="margin:8px 0 0 0; color:#a0a0a0; font-size:0.9rem;">Sering dikunjungi orang ramai → mudah menjadi kotor</p>
+      </div>
+     </div><!-- Slide 2 -->
+     <div class="slide">
+      <div class="slide-emoji">
+       👥
+      </div>
+      <div class="slide-badge">
+       Halaman 2 / 5
+      </div>
+      <h2 class="slide-title">Ketua Kumpulan</h2>
+      <div class="slide-content zombie-border">
+       <p style="margin:0 0 12px 0;"><strong>Pemimpin dalam setiap kumpulan</strong></p>
+       <div class="slide-bullet" style="justify-content:flex-start;"><span>Bertanggungjawab mengarahkan anggota</span>
+       </div>
+       <div class="slide-bullet" style="justify-content:flex-start;"><span>Memastikan tugas dilaksanakan</span>
+       </div>
+       <div class="slide-bullet" style="justify-content:flex-start;"><span>Memimpin dengan disiplin &amp; kejujuran</span>
+       </div>
+      </div>
+     </div><!-- Slide 3 -->
+     <div class="slide">
+      <div class="slide-emoji">
+       🤝
+      </div>
+      <div class="slide-badge">
+       Halaman 3 / 5
+      </div>
+      <h2 class="slide-title">Hubungan Kejiranan</h2>
+      <div class="slide-content zombie-border">
+       <p style="margin:0 0 12px 0;"><strong>Perhubungan baik antara jiran</strong></p>
+       <div class="slide-bullet" style="justify-content:flex-start;"><span>Dipererat melalui gotong-royong</span>
+       </div>
+       <div class="slide-bullet" style="justify-content:flex-start;"><span>Saling membantu &amp; saling percaya</span>
+       </div>
+       <div class="slide-bullet" style="justify-content:flex-start;"><span>Membangun komuniti yang erat</span>
+       </div>
+      </div>
+     </div><!-- Slide 4 -->
+     <div class="slide">
+      <div class="slide-emoji">
+       📚
+      </div>
+      <div class="slide-badge">
+       Halaman 4 / 5
+      </div>
+      <h2 class="slide-title">Tanggungjawab Pelajar</h2>
+      <div class="slide-content zombie-border">
+       <p style="margin:0 0 12px 0;"><strong>Setiap pelajar perlu:</strong></p>
+       <div class="slide-bullet" style="justify-content:flex-start;"><span>Membuang sampah dengan betul</span>
+       </div>
+       <div class="slide-bullet" style="justify-content:flex-start;"><span>Tidak mencemari persekitaran</span>
+       </div>
+       <div class="slide-bullet" style="justify-content:flex-start;"><span>Menjaga kebersihan sekolah</span>
+       </div>
+       <div class="slide-bullet" style="justify-content:flex-start;"><span>Menjadi tauladan bagi rakan-rakan</span>
+       </div>
+      </div>
+     </div><!-- Slide 5 -->
+     <div class="slide">
+      <div class="slide-emoji">
+       🎯
+      </div>
+      <div class="slide-badge">
+       Halaman 5 / 5
+      </div>
+      <h2 class="slide-title">Ringkasan Tema</h2>
+      <div class="slide-content zombie-border">
+       <p style="margin:0 0 12px 0;"><strong>Sepakat Jaga Kebersihan</strong></p>
+       <p style="margin:0 0 10px 0; color:#7ed321; font-weight:700;">Kebersihan adalah tanggungjawab BERSAMA</p>
+       <div class="slide-bullet" style="justify-content:flex-start;"><span>Jaga persekitaran untuk generasi depan</span>
+       </div>
+       <div class="slide-bullet" style="justify-content:flex-start;"><span>Gotong-royong membina komuniti erat</span>
+       </div>
+       <div class="slide-bullet" style="justify-content:flex-start;"><span>Disiplin &amp; tanggungjawab peribadi</span>
+       </div>
+      </div>
+     </div>
+    </div>
+    <div class="slide-controls">
+     <button class="slide-btn" id="prevBtn" onclick="prevSlide()">← Sebelum</button>
+     <div class="slide-dots" id="dots"></div><button class="slide-btn" id="nextBtn" onclick="nextSlide()">Seterus →</button>
+    </div>
+    <div style="text-align:center; margin-top:12px; font-size:0.85rem; color:#666;">
+     <p style="margin:0;">© BMCHONG2026</p>
+    </div><button onclick="switchTab('A')" style="width:100%; margin-top:12px; background:#7ed321; color:#1a1a1a; border:none; padding:10px; border-radius:10px; font-weight:700; cursor:pointer; font-size:0.95rem;">✅ Siap! Ke Bahagian A</button>
+   </div><!-- Section A -->
+   <div id="sectionA" style="background:#fff; border-radius: 0 16px 16px 16px; padding: 20px; box-shadow: 0 2px 12px rgba(99,102,241,0.08);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+     <p style="font-weight:700; color:#312e81; font-size:1.05rem; margin:0;">Bahagian A - Seret jawapan</p><button onclick="resetAllA()" style="background:#eef2ff; color:#6366f1; border:none; border-radius:8px; padding:6px 14px; font-weight:700; cursor:pointer; font-size:0.85rem;">↻ Set Semula</button>
+    </div>
+    <div style="background:#fef3c7; border:2px solid #fde68a; border-radius:12px; padding:14px; margin-bottom:16px;">
+     <p style="font-weight:700; color:#92400e; margin:0 0 6px 0; font-size:0.95rem;">📋 Arahan guru:</p>
+     <p style="color:#78350f; margin:0; font-size:0.9rem; line-height:1.6;">Murid diminta untuk menulis semula jawapan pada lembaran kerja selepas menyelesaikan aktiviti.</p>
+    </div>
+    <div id="questionsA"></div>
+    <div id="scoreA" style="text-align:center; margin-top:16px; display:none;"></div>
+   </div><!-- Section B -->
+   <div id="sectionB" style="background:#fff; border-radius: 0 16px 16px 16px; padding: 20px; box-shadow: 0 2px 12px rgba(99,102,241,0.08); display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+     <p style="font-weight:700; color:#312e81; font-size:1.05rem; margin:0;">Bahagian B - Soalan Penulisan</p>
+    </div>
+    <div style="background:#dbeafe; border:2px solid #93c5fd; border-radius:12px; padding:14px; margin-bottom:16px;">
+     <p style="font-weight:700; color:#1e40af; margin:0 0 6px 0; font-size:0.95rem;">📋 Arahan guru:</p>
+     <p style="color:#1e3a8a; margin:0; font-size:0.9rem; line-height:1.6;">Murid diminta untuk membina dan menulis pendapat sendiri seterusnya murid boleh memasukkan pendapat sendiri dalam ruang jawapan yang disediakan untuk disemak dan melihat markah yang boleh diperoleh.</p>
+    </div>
+    <div class="question-card" style="background:#f8faff; border:1px solid #e2e5f1;">
+     <p style="font-weight:700; color:#312e81; margin:0 0 6px 0;">Soalan:</p>
+     <p style="color:#334155; margin:0 0 14px 0; line-height:1.6;">Anda sebagai seorang murid yang bertanggungjawab, apakah peranan dalam menjaga kebersihan persekitaran?</p><textarea class="answer-box" id="answerB" placeholder="Tulis jawapan anda di sini..." style="border:2px solid #e2e5f1; font-family:'Nunito',sans-serif;" onfocus="this.style.borderColor='#6366f1'" onblur="this.style.borderColor='#e2e5f1'"></textarea>
+     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;"><span id="charCount" style="color:#94a3b8; font-size:0.85rem;">0 perkataan</span>
+      <div style="display:flex; gap:8px;"><button onclick="showSampleB()" style="background:#fef3c7; color:#92400e; border:none; border-radius:8px; padding:8px 16px; font-weight:700; cursor:pointer; font-size:0.9rem;">💡 Contoh</button> <button onclick="checkB()" id="checkBBtn" style="background:#6366f1; color:#fff; border:none; border-radius:8px; padding:8px 20px; font-weight:700; cursor:pointer; font-size:0.9rem;">Semak ✓</button>
+      </div>
+     </div>
+     <div id="resultB" style="display:none;"></div>
+     <div id="scoreDisplayB" style="display:none; margin-top:12px;"></div>
+     <div id="sampleB" style="display:none; margin-top:12px; background:#fefce8; border-radius:10px; padding:14px; border:1px solid #fde68a;">
+      <p style="font-weight:700; color:#92400e; margin:0 0 6px 0;">📖 Contoh Jawapan:</p>
+      <p style="color:#78350f; margin:0; line-height:1.7; font-size:0.93rem;">Sebagai seorang murid yang bertanggungjawab, saya memainkan peranan penting dalam menjaga kebersihan persekitaran. Antaranya, saya membuang sampah ke dalam tong sampah, menyapu bilik darjah setiap hari dan menyertai aktiviti gotong-royong yang dianjurkan oleh pihak sekolah. Selain itu, saya turut menasihati rakan-rakan supaya menjaga kebersihan kawasan sekolah. Tindakan ini penting bagi memastikan persekitaran kita sentiasa bersih dan selesa.</p>
+     </div>
+    </div>
+   </div>
+  </div><!-- Audio Controls --> <!-- Splash Screen Animation -->
+  <div id="splashScreen" class="w-full h-full hidden" style="position:fixed; top:0; left:0; background: linear-gradient(135deg, #6366f1, #8b5cf6); display:flex; align-items:center; justify-content:center; z-index:2000; flex-direction:column;">
+   <style>
+      @keyframes splashTitle {
+        0% { opacity:0; transform:scale(0.5) rotateY(-90deg); }
+        50% { opacity:1; }
+        100% { opacity:1; transform:scale(1) rotateY(0deg); }
+      }
+      @keyframes splashEmoji {
+        0% { opacity:0; transform:scale(0); }
+        30% { opacity:1; transform:scale(1.2); }
+        100% { opacity:1; transform:scale(1); }
+      }
+      @keyframes splashPulse {
+        0% { transform:scale(1); }
+        50% { transform:scale(1.1); }
+        100% { transform:scale(1); }
+      }
+      @keyframes splashGlow {
+        0% { box-shadow:0 0 0 0 rgba(255,255,255,0.7); }
+        100% { box-shadow:0 0 0 30px rgba(255,255,255,0); }
+      }
+      @keyframes splashFadeIn {
+        0% { opacity:0; transform:translateY(20px); }
+        100% { opacity:1; transform:translateY(0); }
+      }
+      .splash-title {
+        font-size:3.5rem; font-weight:800; color:#fff; text-align:center;
+        animation:splashTitle 1.2s cubic-bezier(0.34,1.56,0.64,1);
+      }
+      .splash-emoji {
+        font-size:6rem; margin:20px 0;
+        animation:splashEmoji 1s ease-out;
+      }
+      .splash-subtitle {
+        font-size:1.3rem; color:rgba(255,255,255,0.95); font-weight:600;
+        animation:splashFadeIn 1.5s ease forwards;
+        animation-delay:0.3s;
+        opacity:0;
+      }
+      .splash-dots {
+        font-size:2rem; color:#fff; margin-top:30px;
+        animation:splashPulse 1.5s ease-in-out infinite;
+        animation-delay:1s;
+      }
+      .splash-particles {
+        position:absolute; width:100%; height:100%; pointer-events:none;
+      }
+      .particle {
+        position:absolute; border-radius:50%; background:#fff;
+        animation:particleFloat 3s ease-out forwards;
+      }
+      @keyframes particleFloat {
+        0% { opacity:1; transform:translate(0,0) scale(1); }
+        100% { opacity:0; transform:translate(var(--tx),var(--ty)) scale(0); }
+      }
+    </style>
+   <div class="splash-particles" id="particles"></div>
+   <div class="splash-emoji">
+    🌍
+   </div>
+   <div class="splash-title">
+    Sepakat Jaga Kebersihan
+   </div>
+   <div class="splash-subtitle">
+    Tema: Kemasyarakatan
+   </div>
+   <div class="splash-dots">
+    ✨
+   </div>
+  </div><!-- Audio Controls -->
+  <div style="position:fixed; bottom:20px; right:20px; display:flex; gap:8px; z-index:1000;"><button onclick="toggleBGM()" id="bgmBtn" title="Muzik Latar" style="background:#6366f1; color:#fff; border:none; border-radius:50%; width:48px; height:48px; font-size:1.2rem; cursor:pointer; box-shadow:0 4px 12px rgba(99,102,241,0.3);">🔊</button> <button onclick="toggleSFX()" id="sfxBtn" title="Kesan Bunyi" style="background:#8b5cf6; color:#fff; border:none; border-radius:50%; width:48px; height:48px; font-size:1.2rem; cursor:pointer; box-shadow:0 4px 12px rgba(139,92,246,0.3);">🔔</button>
+  </div>
+  <script>
+// Audio Web API - Generate tones
+const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+let bgmPlaying = false;
+let sfxEnabled = true;
+let currentUser = null;
+let allAssignments = [];
+
+// Play sound effect
+function playSound(freq, duration = 200, type = 'sine') {
+  if (!sfxEnabled) return;
+  try {
+    const osc = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    osc.connect(gain);
+    gain.connect(audioContext.destination);
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.3, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration/1000);
+    osc.start();
+    osc.stop(audioContext.currentTime + duration/1000);
+  } catch(e) {}
+}
+
+// Background music loop - Doraemon style with variations
+function playBGM() {
+  if (bgmPlaying) return;
+  bgmPlaying = true;
+  
+  // Multiple melody variations to avoid repetition
+  const melodies = [
+    // Verse 1 - Main melody
+    [
+      { freq: 523, dur: 300 },  // C
+      { freq: 587, dur: 200 },  // D
+      { freq: 659, dur: 300 },  // E
+      { freq: 784, dur: 400 },  // G
+      { freq: 659, dur: 250 },  // E
+      { freq: 587, dur: 250 },  // D
+      { freq: 523, dur: 500 },  // C
+    ],
+    // Verse 2 - Higher variation
+    [
+      { freq: 587, dur: 250 },  // D
+      { freq: 659, dur: 250 },  // E
+      { freq: 784, dur: 300 },  // G
+      { freq: 880, dur: 300 },  // A
+      { freq: 784, dur: 250 },  // G
+      { freq: 659, dur: 250 },  // E
+      { freq: 587, dur: 400 },  // D
+    ],
+    // Verse 3 - Lower variation
+    [
+      { freq: 440, dur: 300 },  // A
+      { freq: 494, dur: 250 },  // B
+      { freq: 523, dur: 300 },  // C
+      { freq: 587, dur: 300 },  // D
+      { freq: 659, dur: 300 },  // E
+      { freq: 587, dur: 250 },  // D
+      { freq: 523, dur: 500 },  // C
+    ],
+    // Verse 4 - Ascending
+    [
+      { freq: 523, dur: 200 },  // C
+      { freq: 523, dur: 200 },  // C
+      { freq: 587, dur: 200 },  // D
+      { freq: 659, dur: 250 },  // E
+      { freq: 784, dur: 300 },  // G
+      { freq: 880, dur: 350 },  // A
+      { freq: 784, dur: 300 },  // G
+      { freq: 659, dur: 400 },  // E
+    ]
+  ];
+  
+  let verseIndex = 0;
+  let noteIndex = 0;
+  
+  const playNextNote = () => {
+    if (!bgmPlaying) return;
+    
+    const currentMelody = melodies[verseIndex];
+    const note = currentMelody[noteIndex];
+    
+    playSound(note.freq, note.dur, 'triangle');
+    noteIndex++;
+    
+    if (noteIndex >= currentMelody.length) {
+      noteIndex = 0;
+      verseIndex = (verseIndex + 1) % melodies.length;
+    }
+    
+    setTimeout(playNextNote, note.dur + 80);
+  };
+  
+  playNextNote();
+}
+
+function stopBGM() { bgmPlaying = false; }
+function toggleBGM() {
+  const btn = document.getElementById('bgmBtn');
+  if (bgmPlaying) {
+    stopBGM();
+    btn.textContent = '🔇';
+  } else {
+    playBGM();
+    btn.textContent = '🔊';
+  }
+}
+function toggleSFX() {
+  sfxEnabled = !sfxEnabled;
+  document.getElementById('sfxBtn').textContent = sfxEnabled ? '🔔' : '🔕';
+}
+
+// Create splash particles
+function createSplashParticles() {
+  const container = document.getElementById('particles');
+  container.innerHTML = '';
+  for (let i = 0; i < 12; i++) {
+    const particle = document.createElement('div');
+    particle.className = 'particle';
+    const size = Math.random() * 8 + 4;
+    particle.style.width = size + 'px';
+    particle.style.height = size + 'px';
+    particle.style.left = '50%';
+    particle.style.top = '50%';
+    particle.style.marginLeft = -size/2 + 'px';
+    particle.style.marginTop = -size/2 + 'px';
+    const angle = (Math.PI * 2 * i) / 12;
+    const distance = 150;
+    const tx = Math.cos(angle) * distance;
+    const ty = Math.sin(angle) * distance;
+    particle.style.setProperty('--tx', tx + 'px');
+    particle.style.setProperty('--ty', ty + 'px');
+    particle.style.animationDelay = (Math.random() * 0.3) + 's';
+    container.appendChild(particle);
+  }
+}
+
+// Show splash screen
+function showSplashScreen() {
+  const splash = document.getElementById('splashScreen');
+  splash.classList.remove('hidden');
+  createSplashParticles();
+  
+  // Play splash sounds
+  playSound(523, 150, 'sine');
+  setTimeout(() => playSound(659, 150, 'sine'), 200);
+  setTimeout(() => playSound(784, 150, 'sine'), 400);
+  
+  // Auto-close after 15 seconds
+  setTimeout(() => {
+    splash.style.opacity = '0';
+    splash.style.transition = 'opacity 0.5s ease';
+    setTimeout(() => {
+      splash.classList.add('hidden');
+      splash.style.opacity = '1';
+    }, 500);
+  }, 15000);
+}
+
+// Login
+function handleLoginSubmit(event) {
+  event.preventDefault(); // 阻止表单默认行为
+  
+  const name = document.getElementById('nameInput').value.trim();
+  const cls = document.getElementById('classInput').value.trim();
+  
+  if (!name || !cls) {
+    // Show inline error instead of alert
+    const errorMsg = document.createElement('div');
+    errorMsg.style.cssText = 'background:#fee2e2; color:#991b1b; padding:12px; border-radius:8px; margin-top:8px; font-weight:600; text-align:center;';
+    errorMsg.textContent = '⚠️ 请填写姓名和班级';
+    const form = document.getElementById('loginForm');
+    const existing = form.querySelector('[style*="fee2e2"]');
+    if (existing) existing.remove();
+    form.appendChild(errorMsg);
+    setTimeout(() => errorMsg.remove(), 3000);
+    playSound(349, 300, 'sine');
+    return;
+  }
+  
+  handleLogin(name, cls);
+}
+
+async function handleLogin(name, cls) {
+  currentUser = { name, class: cls, timestamp: new Date().toISOString() };
+  
+  // Save to Data SDK if available
+  if (dataSdkReady && window.dataSdk) {
+    try {
+      const result = await window.dataSdk.create({
+        name,
+        class: cls,
+        timestamp: new Date().toISOString()
+      });
+      if (!result.isOk) {
+        console.warn('Failed to save login:', result.error);
+      }
+    } catch (e) {
+      console.warn('Error saving login:', e);
+    }
+  }
+  
+  playSound(587, 200, 'sine'); // Success sound
+  
+  document.getElementById('loginScreen').style.display = 'none';
+  
+  // Show splash animation
+  showSplashScreen();
+  
+  // Then show main app after splash
+  setTimeout(() => {
+    document.getElementById('app').classList.remove('hidden');
+    document.getElementById('userInfo').textContent = `👤 ${name} • ${cls}`;
+    switchTab('Notes');
+  }, 15500);
+}
+
+function handleLogout() {
+  currentUser = null;
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('nameInput').value = '';
+  document.getElementById('classInput').value = '';
+  stopBGM();
+}
+
+// Data SDK Handler
+const dataHandler = {
+  onDataChanged(data) {
+    allAssignments = data;
+  }
+};
+
+// Initialize SDKs with better error handling
+let dataSdkReady = false;
+(async () => {
+  try {
+    if (window.dataSdk && window.dataSdk.init) {
+      const result = await window.dataSdk.init(dataHandler);
+      if (result && result.isOk) {
+        dataSdkReady = true;
+        console.log('Data SDK initialized successfully');
+      } else {
+        console.warn('Data SDK init returned error:', result?.error);
+      }
+    } else {
+      console.warn('Data SDK not available');
+    }
+  } catch (e) {
+    console.warn('Data SDK initialization error:', e);
+  }
+})();
+
+const defaultConfig = {
+  main_title: 'Susun Ayat',
+  background_color: '#f0f4ff',
+  surface_color: '#ffffff',
+  text_color: '#312e81',
+  primary_action_color: '#6366f1',
+  secondary_action_color: '#eef2ff'
+};
+
+const questions = [
+  {
+    id: 1,
+    q: 'Mengapakah kawasan sasaran termasuk bangunan kedai?',
+    emoji: '🏪',
+    illustration: `<svg viewBox="0 0 200 160" style="width:100%; max-width:280px; margin:0 auto; display:block;">
+      <rect x="20" y="40" width="160" height="100" fill="#e8d4b8" stroke="#8b6f47" stroke-width="2"/>
+      <rect x="30" y="50" width="30" height="30" fill="#87ceeb" stroke="#333" stroke-width="1"/>
+      <rect x="90" y="50" width="30" height="30" fill="#87ceeb" stroke="#333" stroke-width="1"/>
+      <rect x="150" y="50" width="20" height="30" fill="#d4a574" stroke="#333" stroke-width="1"/>
+      <rect x="75" y="65" width="50" height="50" fill="#c17b3b" stroke="#333" stroke-width="2"/>
+      <text x="100" y="95" text-anchor="middle" font-size="40" font-family="Arial">KEDAI</text>
+      <g id="people">
+        <circle cx="50" cy="125" r="5" fill="#ffdbac"/>
+        <path d="M 50 130 L 50 140" stroke="#000" stroke-width="2" fill="none"/>
+        <circle cx="100" cy="128" r="5" fill="#ffdbac"/>
+        <path d="M 100 133 L 100 143" stroke="#000" stroke-width="2" fill="none"/>
+        <circle cx="150" cy="126" r="5" fill="#ffdbac"/>
+        <path d="M 150 131 L 150 141" stroke="#000" stroke-width="2" fill="none"/>
+      </g>
+      <text x="100" y="155" text-anchor="middle" font-size="12" font-weight="bold" fill="#333">Banyak Pengunjung</text>
+    </svg>`,
+    answer: ['Bangunan kedai', 'termasuk', 'kawasan sasaran', 'kerana', 'kawasan tersebut', 'sering dikunjungi', 'orang ramai', 'dan', 'mudah menjadi kotor.']
+  },
+  {
+    id: 2,
+    q: 'Bagaimanakah aktiviti sebegini dapat mengeratkan hubungan kejiranan?',
+    emoji: '🤝',
+    illustration: `<svg viewBox="0 0 200 160" style="width:100%; max-width:280px; margin:0 auto; display:block;">
+      <circle cx="40" cy="50" r="8" fill="#ffdbac" stroke="#333" stroke-width="1"/>
+      <path d="M 40 58 L 40 80" stroke="#333" stroke-width="2"/>
+      <path d="M 30 65 L 50 65" stroke="#333" stroke-width="2"/>
+      <path d="M 40 80 L 30 100" stroke="#333" stroke-width="2"/>
+      <path d="M 40 80 L 50 100" stroke="#333" stroke-width="2"/>
+      <circle cx="160" cy="50" r="8" fill="#ffdbac" stroke="#333" stroke-width="1"/>
+      <path d="M 160 58 L 160 80" stroke="#333" stroke-width="2"/>
+      <path d="M 150 65 L 170 65" stroke="#333" stroke-width="2"/>
+      <path d="M 160 80 L 150 100" stroke="#333" stroke-width="2"/>
+      <path d="M 160 80 L 170 100" stroke="#333" stroke-width="2"/>
+      <path d="M 45 65 L 155 65" stroke="#d4a574" stroke-width="3" fill="none" stroke-dasharray="5,5"/>
+      <text x="100" y="35" text-anchor="middle" font-size="20" font-weight="bold">🤝</text>
+      <circle cx="100" cy="120" r="50" fill="none" stroke="#90EE90" stroke-width="3" stroke-dasharray="5,5"/>
+      <text x="100" y="150" text-anchor="middle" font-size="12" font-weight="bold" fill="#333">Gotong-royong</text>
+    </svg>`,
+    answer: ['Aktiviti ini', 'dapat mengeratkan', 'hubungan kejiranan', 'kerana', 'penduduk bekerjasama,', 'berinteraksi', 'dan', 'saling membantu', 'semasa menjalankan aktiviti.']
+  },
+  {
+    id: 3,
+    q: 'Pada pendapat kamu, sesuaikah aktiviti ini diadakan pada hari Ahad?',
+    emoji: '📅',
+    illustration: `<svg viewBox="0 0 200 160" style="width:100%; max-width:280px; margin:0 auto; display:block;">
+      <rect x="40" y="30" width="120" height="100" fill="#fff" stroke="#333" stroke-width="2" rx="5"/>
+      <rect x="40" y="30" width="120" height="25" fill="#6366f1" rx="5"/>
+      <text x="100" y="52" text-anchor="middle" font-size="18" font-weight="bold" fill="#fff">AHAD</text>
+      <circle cx="60" cy="70" r="12" fill="#90EE90" stroke="#333" stroke-width="1"/>
+      <text x="60" y="77" text-anchor="middle" font-size="14" font-weight="bold">1</text>
+      <circle cx="100" cy="70" r="12" fill="#90EE90" stroke="#333" stroke-width="1"/>
+      <text x="100" y="77" text-anchor="middle" font-size="14" font-weight="bold">2</text>
+      <circle cx="140" cy="70" r="12" fill="#90EE90" stroke="#333" stroke-width="1"/>
+      <text x="140" y="77" text-anchor="middle" font-size="14" font-weight="bold">3</text>
+      <text x="60" y="110" text-anchor="middle" font-size="11" fill="#333">Cuti</text>
+      <text x="100" y="110" text-anchor="middle" font-size="11" fill="#333">Bebas</text>
+      <text x="140" y="110" text-anchor="middle" font-size="11" fill="#333">Sempat</text>
+      <text x="100" y="150" text-anchor="middle" font-size="12" font-weight="bold" fill="#333">Masa Lapang</text>
+    </svg>`,
+    answer: ['Pada pendapat saya,', 'aktiviti ini', 'sesuai diadakan', 'pada hari Ahad', 'kerana', 'kebanyakan penduduk', 'tidak bekerja', 'dan', 'boleh menyertainya.']
+  },
+  {
+    id: 4,
+    q: 'Apakah tujuan pelantikan ketua kumpulan bagi setiap kumpulan?',
+    emoji: '👨‍💼',
+    illustration: `<svg viewBox="0 0 200 160" style="width:100%; max-width:280px; margin:0 auto; display:block;">
+      <circle cx="100" cy="40" r="10" fill="#ffdbac" stroke="#333" stroke-width="2"/>
+      <path d="M 100 50 L 100 65" stroke="#333" stroke-width="2"/>
+      <path d="M 85 57 L 115 57" stroke="#333" stroke-width="2"/>
+      <path d="M 100 65 L 85 85" stroke="#333" stroke-width="2"/>
+      <path d="M 100 65 L 115 85" stroke="#333" stroke-width="2"/>
+      <text x="100" y="28" text-anchor="middle" font-size="14" font-weight="bold" fill="#d4a574">KETUA</text>
+      <circle cx="40" cy="100" r="6" fill="#ffdbac" stroke="#333" stroke-width="1"/>
+      <path d="M 40 106 L 40 115" stroke="#333" stroke-width="1.5"/>
+      <circle cx="100" cy="100" r="6" fill="#ffdbac" stroke="#333" stroke-width="1"/>
+      <path d="M 100 106 L 100 115" stroke="#333" stroke-width="1.5"/>
+      <circle cx="160" cy="100" r="6" fill="#ffdbac" stroke="#333" stroke-width="1"/>
+      <path d="M 160 106 L 160 115" stroke="#333" stroke-width="1.5"/>
+      <path d="M 100 50 L 40 95" stroke="#6366f1" stroke-width="2" fill="none" stroke-dasharray="3,3"/>
+      <path d="M 100 50 L 100 95" stroke="#6366f1" stroke-width="2" fill="none" stroke-dasharray="3,3"/>
+      <path d="M 100 50 L 160 95" stroke="#6366f1" stroke-width="2" fill="none" stroke-dasharray="3,3"/>
+      <text x="100" y="150" text-anchor="middle" font-size="12" font-weight="bold" fill="#333">Memimpin & Mengurus</text>
+    </svg>`,
+    answer: ['Tujuannya ialah', 'untuk memastikan', 'setiap kumpulan', 'teratur,', 'mudah dikawal', 'dan', 'tugas dapat dijalankan', 'dengan lebih berkesan.']
+  },
+  {
+    id: 5,
+    q: 'Yang manakah lebih sesuai, aktiviti ini dijalankan secara berkumpulan atau individu? Nyatakan pendapat kamu.',
+    emoji: '👥',
+    illustration: `<svg viewBox="0 0 200 160" style="width:100%; max-width:280px; margin:0 auto; display:block;">
+      <g id="group">
+        <circle cx="45" cy="40" r="6" fill="#ffdbac" stroke="#333" stroke-width="1"/>
+        <path d="M 45 46 L 45 55" stroke="#333" stroke-width="1.5"/>
+        <path d="M 38 50 L 52 50" stroke="#333" stroke-width="1.5"/>
+        <circle cx="75" cy="35" r="6" fill="#ffdbac" stroke="#333" stroke-width="1"/>
+        <path d="M 75 41 L 75 50" stroke="#333" stroke-width="1.5"/>
+        <path d="M 68 45 L 82 45" stroke="#333" stroke-width="1.5"/>
+        <circle cx="105" cy="40" r="6" fill="#ffdbac" stroke="#333" stroke-width="1"/>
+        <path d="M 105 46 L 105 55" stroke="#333" stroke-width="1.5"/>
+        <path d="M 98 50 L 112 50" stroke="#333" stroke-width="1.5"/>
+        <circle cx="135" cy="35" r="6" fill="#ffdbac" stroke="#333" stroke-width="1"/>
+        <path d="M 135 41 L 135 50" stroke="#333" stroke-width="1.5"/>
+        <path d="M 128 45 L 142 45" stroke="#333" stroke-width="1.5"/>
+        <circle cx="160" cy="40" r="6" fill="#ffdbac" stroke="#333" stroke-width="1"/>
+        <path d="M 160 46 L 160 55" stroke="#333" stroke-width="1.5"/>
+        <path d="M 153 50 L 167 50" stroke="#333" stroke-width="1.5"/>
+      </g>
+      <path d="M 40 60 Q 100 75 160 60" stroke="#90EE90" stroke-width="3" fill="none" stroke-dasharray="5,5"/>
+      <g id="plus">
+        <circle cx="100" cy="90" r="25" fill="#fef3c7" stroke="#fde68a" stroke-width="2"/>
+        <text x="100" y="97" text-anchor="middle" font-size="30" font-weight="bold" fill="#d4a574">✓</text>
+      </g>
+      <text x="100" y="150" text-anchor="middle" font-size="12" font-weight="bold" fill="#333">Kerja Berpasukan</text>
+    </svg>`,
+    answer: ['Pada pendapat saya,', 'aktiviti ini', 'lebih sesuai dijalankan', 'secara berkumpulan', 'kerana', 'ahli kumpulan', 'dapat bekerjasama,', 'membahagikan tugas', 'dengan lebih teratur', 'serta menyiapkan kerja', 'dengan lebih cepat', 'dan berkesan.', 'Selain itu,', 'aktiviti berkumpulan', 'juga dapat mengeratkan', 'hubungan antara peserta.']
+  }
+];
+
+const colors = ['#6366f1','#ec4899','#f59e0b','#10b981','#ef4444','#8b5cf6','#06b6d4','#f97316'];
+let states = {};
+let dragData = null;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+
+function initA() {
+  const container = document.getElementById('questionsA');
+  container.innerHTML = '';
+  document.getElementById('scoreA').style.display = 'none';
+
+  questions.forEach((q, qi) => {
+    states[q.id] = { placed: [], bank: shuffle(q.answer), checked: false, correct: false };
+
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.style.background = '#f8faff';
+    card.style.border = '1px solid #e2e5f1';
+
+    card.innerHTML = `
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+        <span style="font-size:2.5rem;">${q.emoji}</span>
+        <p style="font-weight:700; color:#312e81; margin:0; flex:1;"><span style="background:#6366f1; color:#fff; border-radius:6px; padding:2px 8px; font-size:0.85rem; margin-right:6px;">${qi+1}</span>${q.q}</p>
+      </div>
+      <div style="background:#f9f9f9; border-radius:12px; padding:12px; margin-bottom:12px; border:1px solid #e5e5e5;">
+        ${q.illustration}
+      </div>
+      <div class="drop-zone" id="drop-${q.id}"
+        ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, ${q.id})"></div>
+      <div class="word-bank" id="bank-${q.id}" style="background:#f1f5f9; margin-top:8px;"></div>
+      <div id="result-${q.id}" style="margin-top:8px;"></div>
+      <div style="display:flex; gap:8px; margin-top:8px; justify-content:flex-end;">
+        <button onclick="resetQ(${q.id})" style="background:#fee2e2; color:#dc2626; border:none; border-radius:8px; padding:6px 14px; font-weight:600; cursor:pointer; font-size:0.85rem;">↻</button>
+        <button onclick="checkQ(${q.id})" id="checkBtn-${q.id}" style="background:#6366f1; color:#fff; border:none; border-radius:8px; padding:6px 16px; font-weight:600; cursor:pointer; font-size:0.85rem;">Semak</button>
+      </div>
+    `;
+    container.appendChild(card);
+    renderQ(q.id);
+  });
+}
+
+function createChip(word, qid, source) {
+  const chip = document.createElement('span');
+  chip.className = 'word-chip';
+  chip.textContent = word;
+  chip.draggable = true;
+  const ci = questions.find(q=>q.id===qid).answer.indexOf(word) % colors.length;
+  chip.style.background = colors[ci] + '18';
+  chip.style.color = colors[ci];
+  chip.style.borderColor = colors[ci] + '40';
+  chip.dataset.word = word;
+  chip.dataset.qid = qid;
+  chip.dataset.source = source;
+
+  chip.addEventListener('dragstart', e => {
+    dragData = { word, qid, source };
+    chip.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+  });
+  chip.addEventListener('dragend', () => chip.classList.remove('dragging'));
+
+  chip.addEventListener('click', () => {
+    if (states[qid].checked) return;
+    const st = states[qid];
+    if (source === 'bank') {
+      st.bank = st.bank.filter((w,i) => !(w === word && i === st.bank.indexOf(word)));
+      st.placed.push(word);
+    } else {
+      st.placed = st.placed.filter((w,i) => !(w === word && i === st.placed.indexOf(word)));
+      st.bank.push(word);
+    }
+    renderQ(qid);
+  });
+
+  return chip;
+}
+
+function renderQ(qid) {
+  const st = states[qid];
+  const drop = document.getElementById('drop-' + qid);
+  const bank = document.getElementById('bank-' + qid);
+  drop.innerHTML = '';
+  bank.innerHTML = '';
+  if (st.placed.length === 0) {
+    drop.innerHTML = '<span style="color:#94a3b8; font-size:0.85rem; padding:4px;">Seret perkataan ke sini atau klik...</span>';
+  }
+  st.placed.forEach(w => drop.appendChild(createChip(w, qid, 'drop')));
+  st.bank.forEach(w => bank.appendChild(createChip(w, qid, 'bank')));
+}
+
+function handleDragOver(e) { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
+function handleDragLeave(e) { e.currentTarget.classList.remove('drag-over'); }
+
+function handleDrop(e, targetQid) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  if (!dragData || dragData.qid !== targetQid || states[targetQid].checked) return;
+  const st = states[targetQid];
+  const { word, source } = dragData;
+  if (source === 'bank') {
+    const idx = st.bank.indexOf(word);
+    if (idx > -1) { st.bank.splice(idx, 1); st.placed.push(word); playSound(523, 150); }
+  }
+  dragData = null;
+  renderQ(targetQid);
+}
+
+function checkQ(qid) {
+  const st = states[qid];
+  const q = questions.find(x => x.id === qid);
+  const resultEl = document.getElementById('result-' + qid);
+
+  if (st.placed.length !== q.answer.length) {
+    resultEl.innerHTML = `<div class="result-banner" style="background:#fef3c7; color:#92400e;">⚠️ Sila susun semua perkataan dahulu.</div>`;
+    playSound(349, 200, 'sine');
+    return;
+  }
+
+  st.checked = true;
+  const isCorrect = st.placed.every((w, i) => w === q.answer[i]);
+  st.correct = isCorrect;
+
+  if (isCorrect) {
+    playSound(659, 150, 'sine');
+    playSound(784, 150, 'sine');
+    // Applause effect - multiple percussive sounds
+    for (let i = 0; i < 8; i++) {
+      setTimeout(() => playSound(800 + Math.random() * 200, 80, 'square'), i * 120);
+    }
+    resultEl.innerHTML = `<div class="result-banner correct-flash" style="background:#dcfce7; color:#166534;">✅ 👏 Betul! Tahniah!</div>`;
+  } else {
+    playSound(349, 300, 'sine');
+    resultEl.innerHTML = `<div class="result-banner" style="background:#fee2e2; color:#991b1b;">❌ Belum betul.</div>
+      <div style="background:#f0fdf4; border-radius:10px; padding:12px; margin-top:8px; border:1px solid #bbf7d0;">
+        <p style="font-weight:700; color:#166534; margin:0 0 4px 0; font-size:0.85rem;">Jawapan:</p>
+        <p style="color:#15803d; margin:0; font-size:0.93rem;">${q.answer.join(' ')}</p>
+      </div>`;
+  }
+
+  document.getElementById('checkBtn-' + qid).style.display = 'none';
+  checkAllDone();
+}
+
+function resetQ(qid) {
+  const q = questions.find(x => x.id === qid);
+  states[qid] = { placed: [], bank: shuffle(q.answer), checked: false, correct: false };
+  document.getElementById('result-' + qid).innerHTML = '';
+  document.getElementById('checkBtn-' + qid).style.display = '';
+  document.getElementById('scoreA').style.display = 'none';
+  renderQ(qid);
+  playSound(440, 100);
+}
+
+function resetAllA() { initA(); }
+
+function checkAllDone() {
+  const allDone = questions.every(q => states[q.id].checked);
+  if (!allDone) return;
+  const correct = questions.filter(q => states[q.id].correct).length;
+  const el = document.getElementById('scoreA');
+  el.style.display = 'block';
+  const pct = Math.round(correct / questions.length * 100);
+  const emoji = pct === 100 ? '🏆' : pct >= 60 ? '👍' : '💪';
+  el.innerHTML = `<div class="score-box">
+    <span style="font-size:2rem;">${emoji}</span><br>
+    <strong>${correct} / ${questions.length}</strong> betul (${pct}%)<br>
+    <span style="font-size:0.9rem; opacity:0.9;">${pct===100?'Cemerlang!':'Teruskan usaha!'}</span>
+  </div>`;
+  
+  if (pct === 100) {
+    playSound(659, 200);
+    playSound(784, 200);
+    playSound(988, 200);
+  }
+}
+
+// Section B - Auto-grading
+function gradeAnswerB(text) {
+  let score = 1; // Minimum 1 point for attempting
+  const words = text.trim().split(/\s+/);
+  const criteria = {
+    length: words.length >= 50, // At least 50 words
+    peranan: text.toLowerCase().includes('peranan') || text.toLowerCase().includes('peran'),
+    sambah: text.toLowerCase().includes('sampah') || text.toLowerCase().includes('buang'),
+    tanggungjawab: text.toLowerCase().includes('tanggungjawab') || text.toLowerCase().includes('jawab'),
+    aktiviti: text.toLowerCase().includes('aktiviti') || text.toLowerCase().includes('gotong'),
+    grammar: /[.!?]/.test(text)
+  };
+  
+  score += criteria.length ? 1 : 0;
+  score += criteria.peranan ? 0.5 : 0;
+  score += criteria.sambah ? 0.5 : 0;
+  score += criteria.tanggungjawab ? 0.5 : 0;
+  score += criteria.aktiviti ? 0.5 : 0;
+  score += criteria.grammar ? 0.5 : 0;
+  
+  return Math.min(5, Math.round(score * 2) / 2);
+}
+
+function checkB() {
+  const text = document.getElementById('answerB').value.trim();
+  const el = document.getElementById('resultB');
+  const scoreEl = document.getElementById('scoreDisplayB');
+  el.style.display = 'block';
+  
+  if (text.length < 20) {
+    el.innerHTML = `<div class="result-banner" style="background:#fef3c7; color:#92400e;">⚠️ Sila tulis jawapan yang lebih panjang.</div>`;
+    playSound(349, 200, 'sine');
+    return;
+  }
+  
+  const score = gradeAnswerB(text);
+  const scoreText = score >= 4.5 ? '⭐ Sangat Baik' : score >= 3.5 ? '👍 Baik' : score >= 2.5 ? '✓ Memuaskan' : '💪 Boleh Diperbaiki';
+  
+  el.innerHTML = `<div class="result-banner correct-flash" style="background:#dcfce7; color:#166534;">✅ Jawapan telah dihantar!</div>`;
+  scoreEl.style.display = 'block';
+  scoreEl.innerHTML = `<div style="background:#f0f7ff; border-radius:12px; padding:14px; border-left:4px solid #6366f1;">
+    <p style="margin:0 0 6px 0; font-weight:700; color:#312e81;">📊 Skor Awal: <strong style="font-size:1.3rem;">${score}/5</strong></p>
+    <p style="margin:0; color:#555;">${scoreText}</p>
+  </div>`;
+  
+  playSound(587, 200, 'sine');
+  playSound(659, 200, 'sine');
+  document.getElementById('checkBBtn').disabled = true;
+}
+
+function showSampleB() {
+  const el = document.getElementById('sampleB');
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+document.getElementById('answerB').addEventListener('input', function() {
+  const words = this.value.trim().split(/\s+/).filter(w => w.length > 0);
+  document.getElementById('charCount').textContent = words.length + ' perkataan';
+});
+
+function switchTab(tab) {
+  document.getElementById('sectionNotes').style.display = tab === 'Notes' ? 'block' : 'none';
+  document.getElementById('sectionA').style.display = tab === 'A' ? 'block' : 'none';
+  document.getElementById('sectionB').style.display = tab === 'B' ? 'block' : 'none';
+  document.getElementById('tabNotes').style.background = tab === 'Notes' ? '#6366f1' : '#e2e5f1';
+  document.getElementById('tabNotes').style.color = tab === 'Notes' ? '#fff' : '#555';
+  document.getElementById('tabA').style.background = tab === 'A' ? '#6366f1' : '#e2e5f1';
+  document.getElementById('tabA').style.color = tab === 'A' ? '#fff' : '#555';
+  document.getElementById('tabB').style.background = tab === 'B' ? '#6366f1' : '#e2e5f1';
+  document.getElementById('tabB').style.color = tab === 'B' ? '#fff' : '#555';
+  playSound(440, 100);
+  
+  if (tab === 'Notes') {
+    setTimeout(() => initSlideshow(), 50);
+  }
+}
+
+let currentSlide = 0;
+const totalSlides = 5;
+
+function initSlideshow() {
+  const dotsContainer = document.getElementById('dots');
+  dotsContainer.innerHTML = '';
+  for (let i = 0; i < totalSlides; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i === 0 ? ' active' : '');
+    dot.onclick = () => goToSlide(i);
+    dotsContainer.appendChild(dot);
+  }
+  goToSlide(0);
+}
+
+function goToSlide(n) {
+  const slides = document.querySelectorAll('#slideContainer .slide');
+  const dots = document.querySelectorAll('.dot');
+  
+  slides.forEach(s => s.classList.remove('active'));
+  dots.forEach(d => d.classList.remove('active'));
+  
+  slides[n].classList.add('active');
+  dots[n].classList.add('active');
+  
+  document.getElementById('progressFill').style.width = ((n + 1) / totalSlides * 100) + '%';
+  document.getElementById('prevBtn').disabled = n === 0;
+  document.getElementById('nextBtn').disabled = n === totalSlides - 1;
+  
+  currentSlide = n;
+  playSound(440, 100);
+}
+
+function nextSlide() {
+  if (currentSlide < totalSlides - 1) goToSlide(currentSlide + 1);
+}
+
+function prevSlide() {
+  if (currentSlide > 0) goToSlide(currentSlide - 1);
+}
+
+// Element SDK
+window.elementSdk.init({
+  defaultConfig,
+  onConfigChange: async (config) => {
+    const c = { ...defaultConfig, ...config };
+    document.getElementById('mainTitle').textContent = '📝 ' + c.main_title;
+    document.body.style.background = c.background_color;
+  },
+  mapToCapabilities: (config) => {
+    const c = { ...defaultConfig, ...config };
+    return {
+      recolorables: [
+        { get: () => c.background_color, set: v => { c.background_color = v; window.elementSdk.setConfig({ background_color: v }); }},
+        { get: () => c.surface_color, set: v => { c.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); }},
+        { get: () => c.text_color, set: v => { c.text_color = v; window.elementSdk.setConfig({ text_color: v }); }},
+        { get: () => c.primary_action_color, set: v => { c.primary_action_color = v; window.elementSdk.setConfig({ primary_action_color: v }); }},
+        { get: () => c.secondary_action_color, set: v => { c.secondary_action_color = v; window.elementSdk.setConfig({ secondary_action_color: v }); }}
+      ],
+      borderables: [],
+      fontEditable: {
+        get: () => c.font_family || 'Nunito',
+        set: v => { c.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+      },
+      fontSizeable: {
+        get: () => c.font_size || 16,
+        set: v => { c.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+      }
+    };
+  },
+  mapToEditPanelValues: (config) => {
+    const c = { ...defaultConfig, ...config };
+    return new Map([['main_title', c.main_title]]);
+  }
+});
+
+initA();
+lucide.createIcons();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e85c2b8b4fa3c4a',t:'MTc3NTUzMDYwMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
